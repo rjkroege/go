@@ -1085,3 +1085,30 @@ func (w *WindowReader) Read(p []byte) (n int, err error) {
 var _ io.Reader = (*WindowReader)(nil)
 var _ io.Writer = (*WindowWriter)(nil)
 
+// NewOpen opens an existing acme window named targetfile, or creates a new one.
+func NewOpen(targetfile string) (*Win, error) {
+	wins, err := Windows()
+	if err != nil {
+		return nil, fmt.Errorf("acme.Windows failed: %v", err)
+	}
+
+	for _, wi := range wins {
+		if wi.Name == targetfile {
+			win, err := Open(wi.ID, nil)
+			if err != nil {
+				return nil, fmt.Errorf("acme.Open failed to (re)open %s: %v", targetfile, err)
+			}
+			return win, nil
+		}
+	}
+
+	win, err := New()
+	if err != nil {
+		return nil, fmt.Errorf("acme.New failed on %s: %v", targetfile, err)
+	}
+	if err := win.Name("%s", targetfile); err != nil {
+		return nil, fmt.Errorf("win.Name failed on %s: %v", targetfile, err)
+	}
+	return win, nil
+}
+

@@ -39,29 +39,9 @@ func main() {
 	targetfile := filepath.Join(cwd, *filename)
 	log.Println(targetfile)
 
-	wins, err := acme.Windows()
+	win, err := acme.NewOpen(targetfile)
 	if err != nil {
-		log.Fatalf("acme.Windows fauked: %v", err)
-	}
-
-	var win *acme.Win
-	for _, wi := range wins {
-		if wi.Name == targetfile {
-			win, err = acme.Open(wi.ID, nil)
-			if err != nil {
-				log.Fatalf("acme.Open failed to (re)open %s: %v", targetfile, err)
-			}
-			break
-		}
-	}
-	if win == nil {
-		win, err = acme.New()
-		if err != nil {
-			log.Fatalf("acme.New failed on %s: %v", targetfile, err)
-		}
-		if err := win.Name("%s", targetfile); err != nil {
-			log.Fatalf("win.Name failed on %s: %v", targetfile, err)
-		}
+		log.Fatalf("NewOpen failed: %v", err)
 	}
 
 	ww := win.NewWriter("body")
