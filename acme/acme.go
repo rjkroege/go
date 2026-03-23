@@ -1085,6 +1085,25 @@ func (w *WindowReader) Read(p []byte) (n int, err error) {
 var _ io.Reader = (*WindowReader)(nil)
 var _ io.Writer = (*WindowWriter)(nil)
 
+// HR writes a horizontal rule of rune r spanning the window width to the body.
+func (w *Win) HR(r rune) error {
+	info, err := w.Info()
+	if err != nil {
+		return fmt.Errorf("HR: Info: %v", err)
+	}
+	_, font, err := w.Font()
+	if err != nil {
+		return fmt.Errorf("HR: Font: %v", err)
+	}
+	runeWidth := font.RunesWidth([]rune{r})
+	if runeWidth <= 0 {
+		return fmt.Errorf("HR: rune %q has zero width", r)
+	}
+	count := info.Size.Width / runeWidth
+	line := strings.Repeat(string(r), count) + "\n"
+	return w.Fprintf("body", "%s", line)
+}
+
 // NewOpen opens an existing acme window named targetfile, or creates a new one.
 func NewOpen(targetfile string) (*Win, error) {
 	wins, err := Windows()

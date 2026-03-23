@@ -17,6 +17,7 @@ import (
 
 var filename = flag.String("f", "+Log", "the filename in the current directory to update")
 var debug = flag.Bool("d", false, "set for verbose debugging")
+var hr = flag.Bool("hr", false, "print a horizontal rule before output")
 
 // need a wrapper for win to make it into a writable.
 
@@ -42,6 +43,12 @@ func main() {
 	win, err := acme.NewOpen(targetfile)
 	if err != nil {
 		log.Fatalf("NewOpen failed: %v", err)
+	}
+
+	if *hr {
+		if err := win.HR('─'); err != nil {
+			log.Fatalf("HR failed: %v", err)
+		}
 	}
 
 	ww := win.NewWriter("body")
