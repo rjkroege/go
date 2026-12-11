@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "narsil-mcp": {
+      "command": "narsil-mcp",
+      "args": ["--repos", ".", "--git", "--call-graph", 
+	"--persist",  "--index-path",  ".claude/cache"]
+    }
+  }
+}
